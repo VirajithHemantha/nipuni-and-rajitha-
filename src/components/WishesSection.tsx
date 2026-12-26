@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { wedding } from '../config';
 import { Send, Loader2, Sparkles } from 'lucide-react';
 
 interface Wish {
@@ -31,7 +32,7 @@ export const WishesSection: React.FC = () => {
 
     try {
       // Send data to Google Sheets
-      const scriptUrl = 'https://script.google.com/macros/s/AKfycbyay20jbF63BRUj8JGGbUbYkYS3Us-DpLZc2Hs34si_qKJgxs_81xpNBniXsBNFsYOt7g/exec';
+      const scriptUrl = wedding.formEndpoint;
       const payload = new FormData();
       payload.append('sheet', 'Wishes');
       payload.append('name', formData.name);

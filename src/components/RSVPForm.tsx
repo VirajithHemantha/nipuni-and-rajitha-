@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { wedding } from '../config';
 import { CheckCircle, Loader2, Heart, Sparkles } from 'lucide-react';
 
 export const RSVPForm: React.FC = () => {
@@ -15,7 +16,7 @@ export const RSVPForm: React.FC = () => {
     setStatus('loading');
 
     try {
-      const scriptUrl = 'https://script.google.com/macros/s/AKfycbyay20jbF63BRUj8JGGbUbYkYS3Us-DpLZc2Hs34si_qKJgxs_81xpNBniXsBNFsYOt7g/exec';
+      const scriptUrl = wedding.formEndpoint;
       const payload = new FormData();
       payload.append('sheet', 'RSVP');
       payload.append('name', formData.fullName);
