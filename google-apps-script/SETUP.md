@@ -1,17 +1,10 @@
-1. Open your Google Sheet and create two tabs named RSVP and WISH.
-2. Open Extensions > Apps Script.
-3. Replace script content with code from google-apps-script/code.gs.
-4. Click Deploy > New deployment.
-5. Select type: Web app.
-6. Execute as: Me.
-7. Who has access: Anyone.
-8. Deploy and copy the Web App URL.
-9. In your project root, create a file named .env with:
+1. Open the Google Sheet, then Extensions > Apps Script.
+2. Replace everything in the editor with the contents of code.gs and save.
+3. Choose the `setup` function, click Run and allow the permissions. This creates the RSVP and Wishes tabs.
+4. Click Deploy > New deployment > Web app.
+5. Execute as: Me. Who has access: Anyone.
+6. Deploy and copy the Web app URL (it ends in /exec).
+7. Paste it into `formEndpoint` in src/config.ts.
 
-VITE_GOOGLE_APPS_SCRIPT_URL=YOUR_WEB_APP_URL
-
-10. Restart Vite dev server.
-
-Notes:
-- If you update Apps Script code later, redeploy a new version.
-- The frontend sends RSVP to sheet RSVP and wishes to sheet WISH.
+If the script changes later: Deploy > Manage deployments > Edit > New version. The URL stays the same.
+code.ts in the project root is the same script.

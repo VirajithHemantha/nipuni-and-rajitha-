@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { wedding } from '../config';
+import { submitForm } from '../submitForm';
 import { CheckCircle, Loader2, Heart, Sparkles } from 'lucide-react';
 
 export const RSVPForm: React.FC = () => {
@@ -16,18 +16,11 @@ export const RSVPForm: React.FC = () => {
     setStatus('loading');
 
     try {
-      const scriptUrl = wedding.formEndpoint;
-      const payload = new FormData();
-      payload.append('sheet', 'RSVP');
-      payload.append('name', formData.fullName);
-      payload.append('guests', formData.guests);
-      payload.append('dietary', formData.dietaryNotes);
-      payload.append('attendance', 'Yes');
-
-      await fetch(scriptUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: payload,
+      await submitForm('RSVP', {
+        name: formData.fullName,
+        guests: formData.guests,
+        dietary: formData.dietaryNotes,
+        attendance: 'Yes',
       });
 
       setStatus('success');
@@ -149,6 +142,12 @@ export const RSVPForm: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, dietaryNotes: e.target.value })}
                   />
                 </div>
+
+                {status === 'error' && (
+                <p role="alert" className="text-center text-sm text-brand-beige-deep">
+                  Sorry, that did not go through. Please try again.
+                </p>
+                )}
 
                 <div className="pt-4">
                   <button

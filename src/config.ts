@@ -18,7 +18,6 @@ export const wedding = {
   mapLink: 'https://maps.app.goo.gl/GFTaGjVAK54FNvhG8',
   mapQuery: 'Paddyway Resort, Al Aksha School Rd, Arugam Bay 32500',
 
-  // Google Apps Script web app that stores RSVPs and wishes in a Google Sheet.
-  formEndpoint:
-    'https://script.google.com/macros/s/AKfycbyay20jbF63BRUj8JGGbUbYkYS3Us-DpLZc2Hs34si_qKJgxs_81xpNBniXsBNFsYOt7g/exec',
+  // Google Apps Script web app URL (ends in /exec). See google-apps-script/SETUP.md.
+  formEndpoint: '',
 };

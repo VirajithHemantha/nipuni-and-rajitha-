@@ -1,63 +1,24 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { wedding } from '../config';
+import { motion } from 'motion/react';
+import { submitForm } from '../submitForm';
 import { Send, Loader2, Sparkles } from 'lucide-react';
 
-interface Wish {
-  id: string;
-  name: string;
-  message: string;
-  createdAt: Date;
-}
-
-const getRelativeTime = (date: Date) => {
-  const diff = Date.now() - date.getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-};
-
 export const WishesSection: React.FC = () => {
-  const [wishes, setWishes] = useState<Wish[]>([]);
   const [formData, setFormData] = useState({ name: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.message) return;
-    setIsSubmitting(true);
+    setStatus('loading');
 
     try {
-      // Send data to Google Sheets
-      const scriptUrl = wedding.formEndpoint;
-      const payload = new FormData();
-      payload.append('sheet', 'Wishes');
-      payload.append('name', formData.name);
-      payload.append('message', formData.message);
-
-      await fetch(scriptUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: payload,
-      });
-
-      const newWish: Wish = {
-        id: Date.now().toString(),
-        name: formData.name,
-        message: formData.message,
-        createdAt: new Date(),
-      };
-      
-      // Prepend the new wish to the list
-      setWishes(prev => [newWish, ...prev]);
+      await submitForm('Wishes', formData);
       setFormData({ name: '', message: '' });
+      setStatus('success');
     } catch (error) {
       console.error('Error submitting wish: ', error);
-    } finally {
-      setIsSubmitting(false);
+      setStatus('error');
     }
   };
 
@@ -122,13 +83,24 @@ export const WishesSection: React.FC = () => {
               </div>
             </div>
 
+            {status === 'success' && (
+              <p role="status" className="text-center font-serif italic text-lg text-brand-beige">
+                Thank you! Your blessing has been sent to the couple.
+              </p>
+            )}
+            {status === 'error' && (
+              <p role="alert" className="text-center text-sm text-brand-beige-deep">
+                  Sorry, that did not go through. Please try again.
+                </p>
+            )}
+
             <div className="pt-4 max-w-sm mx-auto">
               <button
-                disabled={isSubmitting}
+                disabled={status === 'loading'}
                 type="submit"
                 className="w-full bg-stone-800 text-brand-champagne py-5 rounded-full font-sans tracking-[0.3em] font-bold text-[11px] uppercase hover:bg-stone-900 transition-all duration-300 shadow-[0_10px_20px_rgba(0,0,0,0.15)] hover:shadow-[0_15px_30px_rgba(0,0,0,0.25)] active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-70"
               >
-                {isSubmitting ? (
+                {status === 'loading' ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
                   <>
@@ -140,32 +112,6 @@ export const WishesSection: React.FC = () => {
             </div>
           </form>
         </motion.div>
-
-        {/* Wishes List - Stacked Centrally Below */}
-        <div className="w-full space-y-6 max-h-[800px] overflow-y-auto pr-4 scrollbar-thin">
-          <AnimatePresence initial={false}>
-            {wishes.map((wish) => (
-              <motion.div
-                key={wish.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="glass p-8 sm:p-10 rounded-3xl border border-brand-beige/20 shadow-sm relative overflow-hidden group bg-white/50 backdrop-blur-sm"
-              >
-                <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-brand-beige-deep/20 to-brand-beige/40 group-hover:from-brand-beige-deep group-hover:to-brand-beige transition-all duration-500" />
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-4 mb-4">
-                  <h4 className="font-display text-2xl text-stone-800 tracking-tight pl-2">{wish.name}</h4>
-                  <span className="text-[9px] uppercase tracking-[0.2em] text-stone-400 font-bold bg-white/60 px-3 py-1 rounded-full border border-stone-100/50">
-                    {wish.createdAt ? getRelativeTime(wish.createdAt) : 'just now'}
-                  </span>
-                </div>
-                <p className="text-stone-600 font-serif italic text-lg sm:text-lg leading-relaxed pl-2">
-                  "{wish.message}"
-                </p>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
       </div>
     </div>
   );
